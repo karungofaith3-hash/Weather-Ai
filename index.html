@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>AgriShield AI - Premium WeatherAI Agronomic Dashboard</title>
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <nav id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <i data-lucide="sprout"></i>
+      </div>
+      <span class="brand-name">AgriShield AI</span>
+    </div>
+    
+    <div class="nav-menu">
+      <div class="nav-item active" data-tab="tab-dashboard">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Hub Overview</span>
+      </div>
+      <div class="nav-item" data-tab="tab-forecast">
+        <i data-lucide="cloud-lightning"></i>
+        <span>Crop Weather</span>
+      </div>
+      <div class="nav-item" data-tab="tab-forestry">
+        <i data-lucide="tree-pine"></i>
+        <span>Forestry AI</span>
+      </div>
+      <div class="nav-item" data-tab="tab-settings">
+        <i data-lucide="sliders"></i>
+        <span>API Settings</span>
+      </div>
+    </div>
+    
+    <div class="sidebar-footer">
+      <div class="mode-badge">
+        <span id="mode-text" style="font-weight: 600;">Demo Mode</span>
+        <div id="mode-indicator" class="badge-indicator"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN VIEWPORT PANEL -->
+  <main id="main-panel">
+    
+    <!-- TOP NAVIGATION BAR -->
+    <header class="topbar">
+      <!-- Location search selector -->
+      <div class="search-location">
+        <i data-lucide="map-pin" style="color: var(--teal); width: 18px;"></i>
+        <select id="location-preset" class="search-select">
+          <option value="nairobi">Nairobi, Kenya (Tea Farm)</option>
+          <option value="iowa">Iowa, USA (Corn Belt)</option>
+          <option value="almeria">Almeria, Spain (Greenhouses)</option>
+          <option value="gps" disabled>Detect Location (Live GPS)</option>
+        </select>
+        <button id="btn-gps" class="btn-secondary" style="padding: 8px 12px;" title="Use Current GPS Location">
+          <i data-lucide="navigation" style="width: 14px;"></i>
+        </button>
+      </div>
+      
+      <!-- Key Manager -->
+      <div class="key-manager">
+        <div class="key-input-wrapper">
+          <i data-lucide="key"></i>
+          <input type="password" id="api-key-input" class="key-input" placeholder="Enter WeatherAI API Key..." autocomplete="off">
+        </div>
+        <button id="btn-save-key" class="btn-primary">
+          <i data-lucide="shield-check"></i>
+          <span>Save Key</span>
+        </button>
+      </div>
+    </header>
+    
+    <!-- DASHBOARD VIEWPORT CONTENT -->
+    <div class="content-wrapper">
+      
+      <!-- ==================== TAB 1: HUB OVERVIEW ==================== -->
+      <section id="tab-dashboard" class="tab-view active">
+        
+        <!-- Welcome Info -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+          <div>
+            <h1 style="font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.03em;">
+              Agronomic <span class="text-gradient">Hub Summary</span>
+            </h1>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;" id="last-updated-text">
+              Displaying simulated agronomic report based on Nairobi Tea Farm parameters.
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button id="btn-refresh" class="btn-secondary">
+              <i data-lucide="refresh-cw" style="width: 14px;"></i>
+              <span>Refresh Data</span>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Live Alert Banner (Conditionals) -->
+        <div id="agri-alert-banner" class="glass-card" style="border-left: 4px solid var(--amber); background: rgba(245, 158, 11, 0.04); display: none;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <i data-lucide="alert-triangle" style="color: var(--amber); width: 28px; height: 28px;"></i>
+            <div>
+              <h4 style="font-weight: 700; font-size: 14px;" id="alert-title">Frost Warning Active</h4>
+              <p style="font-size: 13px; color: var(--text-muted); margin-top: 2px;" id="alert-desc">
+                Night temperatures are expected to drop below critical thresholds. Cover vulnerable seedlings.
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Grid Metric Cards -->
+        <div class="metrics-row">
+          
+          <div class="glass-card metric-card">
+            <div class="metric-icon-wrap">
+              <i data-lucide="thermometer"></i>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Temperature</span>
+              <span class="metric-value" id="val-temp">19.5°C</span>
+            </div>
+          </div>
+          
+          <div class="glass-card metric-card">
+            <div class="metric-icon-wrap">
+              <i data-lucide="droplets"></i>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Relative Humidity</span>
+              <span class="metric-value" id="val-humidity">82%</span>
+            </div>
+          </div>
+          
+          <div class="glass-card metric-card">
+            <div class="metric-icon-wrap">
+              <i data-lucide="wind"></i>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">Wind Speed</span>
+              <span class="metric-value" id="val-wind">12 km/h</span>
+            </div>
+          </div>
+          
+          <div class="glass-card metric-card">
+            <div class="metric-icon-wrap">
+              <i data-lucide="sun"></i>
+            </div>
+            <div class="metric-info">
+              <span class="metric-label">UV Index</span>
+              <span class="metric-value" id="val-uv">4.2</span>
+            </div>
+          </div>
+          
+        </div>
+        
+        <!-- Gemini AI Summary Card -->
+        <div class="glass-card">
+          <div class="ai-summary-wrap">
+            <div class="ai-avatar">
+              <i data-lucide="sparkles"></i>
+            </div>
+            <div class="ai-content">
+              <div class="ai-header-meta">
+                <h3 style="font-family: var(--font-display); font-size: 16px; font-weight: 800;">WeatherAI Agronomic Advisory</h3>
+                <span class="ai-tag">Gemini AI Summary</span>
+              </div>
+              <p class="ai-text" id="ai-summary-body">
+                Tea farm conditions are highly favorable. Light rain in the late afternoon will support root development. Avoid spray application between 14:00 and 17:00 due to wind gusts. Soils are saturated; delay overhead irrigation cycles.
+              </p>
+              
+              <!-- Quick bullet insights -->
+              <div class="ai-bullets" id="ai-insights-grid">
+                <div class="ai-bullet">
+                  <i data-lucide="check-circle-2"></i>
+                  <span>Optimal Spray Window: 08:00 - 11:00</span>
+                </div>
+                <div class="ai-bullet">
+                  <i data-lucide="info"></i>
+                  <span>High Humidity increases fungal risks</span>
+                </div>
+                <div class="ai-bullet warning">
+                  <i data-lucide="alert-circle"></i>
+                  <span>Moderate wind gusts up to 24 km/h expected</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </section>
+      
+      <!-- ==================== TAB 2: CROP WEATHER ==================== -->
+      <section id="tab-forecast" class="tab-view">
+        
+        <div>
+          <h1 style="font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.03em;">
+            Crop Weather <span class="text-gradient">Forecasts</span>
+          </h1>
+          <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">
+            Detailed hourly and multi-day meteorological indicators for cultivation planning.
+          </p>
+        </div>
+        
+        <div class="main-chart-grid">
+          
+          <!-- Chart Component -->
+          <div class="glass-card" style="display: flex; flex-direction: column;">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="trending-up"></i>
+                <span>24-Hour Forecast Trend</span>
+              </h3>
+              <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">
+                Temp (°C) vs. Precipitation Probability (%)
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="forecastChart"></canvas>
+            </div>
+          </div>
+          
+          <!-- 7-Day Forecast card -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="calendar"></i>
+                <span>7-Day Agricultural Forecast</span>
+              </h3>
+            </div>
+            <div class="day-list" id="days-forecast-list">
+              <!-- Dynamically populated rows -->
+            </div>
+          </div>
+          
+        </div>
+        
+      </section>
+      
+      <!-- ==================== TAB 3: FORESTRY AI ==================== -->
+      <section id="tab-forestry" class="tab-view">
+        
+        <div>
+          <h1 style="font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.03em;">
+            Forestry AI <span class="text-gradient">Canopy Analyzer</span>
+          </h1>
+          <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">
+            Detect tree crowns, evaluate forest density, and audit crop health metrics from aerial drone imagery.
+          </p>
+        </div>
+        
+        <div class="forestry-grid">
+          
+          <!-- Image uploader form side -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="upload-cloud"></i>
+                <span>Upload Farm Drone Photo</span>
+              </h3>
+            </div>
+            
+            <!-- File Drag Zone -->
+            <div class="dropzone" id="image-dropzone">
+              <input type="file" id="file-uploader-input" accept="image/jpeg,image/png,image/webp" style="display: none;">
+              <div id="dropzone-default">
+                <i data-lucide="image" class="dropzone-icon"></i>
+                <h4 class="dropzone-title">Drag & drop your farm image here</h4>
+                <p class="dropzone-subtitle">Supports JPEG, PNG, WEBP (Max 20MB)</p>
+                <button type="button" class="btn-secondary" id="btn-browse-file">Browse File</button>
+              </div>
+              
+              <!-- Loaded Preview UI -->
+              <div id="dropzone-preview" style="display: none; flex-direction: column; align-items: center; gap: 12px;">
+                <img id="image-upload-preview" style="max-height: 180px; border-radius: 8px; max-width: 100%; border: 1px solid var(--border-normal);">
+                <span id="selected-file-name" style="font-family: var(--font-mono); font-size: 11px;">farm_photo.jpg</span>
+                <button type="button" class="btn-secondary" id="btn-clear-image" style="color: var(--rose); border-color: rgba(251, 113, 133, 0.3);">
+                  <i data-lucide="trash-2" style="width: 14px;"></i>
+                  <span>Clear File</span>
+                </button>
+              </div>
+            </div>
+            
+            <!-- Upload parameters -->
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="param-farmer">Farmer ID</label>
+                <input class="form-input" id="param-farmer" value="F-9902" placeholder="e.g. F-101">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="param-county">County / Region</label>
+                <input class="form-input" id="param-county" value="Bomet" placeholder="e.g. Bomet">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="param-acres">Acreage (Acres)</label>
+                <input class="form-input" id="param-acres" type="number" step="0.1" value="2.5" placeholder="e.g. 5.0">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="param-location">Location / Coordinates</label>
+                <input class="form-input" id="param-location" value="-1.2921, 36.8219" placeholder="e.g. -1.2921, 36.8219">
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label" for="param-notes">Crop Notes / Description</label>
+                <input class="form-input" id="param-notes" value="Tea plantation section with young shaded trees." placeholder="e.g. Avocado orchard, row spacing 4m...">
+              </div>
+            </div>
+            
+            <!-- Process action -->
+            <div style="margin-top: 24px; display: flex; align-items: center; justify-content: space-between;">
+              <button id="btn-load-sample" class="btn-secondary">
+                <i data-lucide="sparkles"></i>
+                <span>Use Sample Farm Image</span>
+              </button>
+              
+              <button id="btn-analyze-forest" class="btn-primary">
+                <i data-lucide="play" style="width: 14px;"></i>
+                <span>Analyze Canopy</span>
+              </button>
+            </div>
+            
+            <!-- Progress loaders -->
+            <div class="progress-bar-wrap" id="upload-progress-wrap">
+              <div class="progress-bar" id="upload-progress-fill"></div>
+            </div>
+            <p class="progress-status" id="upload-progress-status">Uploading image...</p>
+            
+          </div>
+          
+          <!-- Image analysis results side -->
+          <div class="glass-card" id="forestry-results-card" style="opacity: 0.5; pointer-events: none;">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="activity"></i>
+                <span>Analysis Results</span>
+              </h3>
+              <span class="ai-tag" id="analysis-timestamp">No Data</span>
+            </div>
+            
+            <!-- Dual interactive image comparison slider -->
+            <div class="slider-wrapper">
+              <!-- Underlay: Original image -->
+              <img id="tree-underlay-img" class="slider-img underlay" src="assets/farm_aerial.png" alt="Original Farm">
+              
+              <!-- Overlay: Annotated image -->
+              <img id="tree-overlay-img" class="slider-img overlay" src="assets/farm_aerial_annotated.png" alt="ML Detection Overlay">
+              
+              <!-- Separator Bar -->
+              <div class="slider-bar" id="split-slider-bar">
+                <div class="slider-handle">
+                  <i data-lucide="split"></i>
+                </div>
+              </div>
+              
+              <!-- Range Input slider control -->
+              <input type="range" id="split-slider-input" class="slider-input" min="0" max="100" value="50">
+              
+              <!-- Screen Labels -->
+              <div class="overlay-labels">
+                <div class="overlay-label">Original Photo</div>
+                <div class="overlay-label right">ML Overlay</div>
+              </div>
+            </div>
+            
+            <!-- Metric details -->
+            <div style="margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+              
+              <div>
+                <div style="font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">
+                  Tree Health audit
+                </div>
+                
+                <!-- Circular gauge bars -->
+                <div class="gauges-row">
+                  <div class="gauge-card">
+                    <div class="gauge-svg-wrap">
+                      <svg class="gauge-svg">
+                        <circle class="gauge-track" cx="40" cy="40" r="34"></circle>
+                        <circle class="gauge-fill healthy" id="gauge-healthy-fill" cx="40" cy="40" r="34"></circle>
+                      </svg>
+                      <div class="gauge-text" id="gauge-healthy-val">0</div>
+                    </div>
+                    <span class="gauge-label">Healthy</span>
+                  </div>
+                  
+                  <div class="gauge-card">
+                    <div class="gauge-svg-wrap">
+                      <svg class="gauge-svg">
+                        <circle class="gauge-track" cx="40" cy="40" r="34"></circle>
+                        <circle class="gauge-fill warning" id="gauge-warning-fill" cx="40" cy="40" r="34"></circle>
+                      </svg>
+                      <div class="gauge-text" id="gauge-warning-val">0</div>
+                    </div>
+                    <span class="gauge-label">Care</span>
+                  </div>
+                  
+                  <div class="gauge-card">
+                    <div class="gauge-svg-wrap">
+                      <svg class="gauge-svg">
+                        <circle class="gauge-track" cx="40" cy="40" r="34"></circle>
+                        <circle class="gauge-fill danger" id="gauge-danger-fill" cx="40" cy="40" r="34"></circle>
+                      </svg>
+                      <div class="gauge-text" id="gauge-danger-val">0</div>
+                    </div>
+                    <span class="gauge-label">Replace</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div>
+                <div style="font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">
+                  Inventory details
+                </div>
+                
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <div style="display:flex; justify-content:space-between; border-bottom: 1px solid var(--border-normal); padding-bottom: 6px;">
+                    <span style="font-size:13px; color:var(--text-muted);">Total Trees Detected:</span>
+                    <strong style="font-family:var(--font-mono); color:var(--teal);" id="res-total-trees">0</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; border-bottom: 1px solid var(--border-normal); padding-bottom: 6px;">
+                    <span style="font-size:13px; color:var(--text-muted);">Canopy Coverage:</span>
+                    <strong style="font-family:var(--font-mono);" id="res-canopy">0%</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; border-bottom: 1px solid var(--border-normal); padding-bottom: 6px;">
+                    <span style="font-size:13px; color:var(--text-muted);">Density (per acre):</span>
+                    <strong style="font-family:var(--font-mono);" id="res-density">0</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; border-bottom: 1px solid var(--border-normal); padding-bottom: 6px;">
+                    <span style="font-size:13px; color:var(--text-muted);">Confidence Score:</span>
+                    <strong style="font-family:var(--font-mono); color:var(--emerald);" id="res-confidence">0%</strong>
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+            
+            <!-- Observations List -->
+            <div style="margin-top: 20px;">
+              <div style="font-family: var(--font-display); font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 10px;">
+                Observations & Recommendations
+              </div>
+              <ul class="list-observations" id="res-observations-list">
+                <!-- Dynamically populated -->
+              </ul>
+            </div>
+            
+          </div>
+          
+        </div>
+        
+      </section>
+      
+      <!-- ==================== TAB 4: API SETTINGS ==================== -->
+      <section id="tab-settings" class="tab-view">
+        
+        <div>
+          <h1 style="font-family: var(--font-display); font-size: 28px; font-weight: 800; letter-spacing: -0.03em;">
+            API Settings &amp; <span class="text-gradient">Playground</span>
+          </h1>
+          <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">
+            Configure your endpoints, view developer logs, and audit active plan usage quotas in real-time.
+          </p>
+        </div>
+        
+        <div class="settings-grid">
+          
+          <!-- Key config & units -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="key-round"></i>
+                <span>Configuration</span>
+              </h3>
+            </div>
+            
+            <div style="display:flex; flex-direction:column; gap:20px;">
+              <div class="form-group">
+                <label class="form-label">WeatherAI API Key</label>
+                <input class="form-input" id="settings-key-input" type="password" placeholder="wai_your_secret_developer_key_here">
+                <p style="font-size:11px; color:var(--text-dark); margin-top:4px;">
+                  Plaintext API keys are never stored on external servers. Kept in local web storage.
+                </p>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Measurement Units</label>
+                <select class="form-input" id="settings-units" style="background: var(--bg-deep);">
+                  <option value="metric">Metric (Celsius, km/h)</option>
+                  <option value="imperial">Imperial (Fahrenheit, mph)</option>
+                </select>
+              </div>
+              
+              <div style="display:flex; gap:12px; margin-top:10px;">
+                <button id="btn-save-settings" class="btn-primary">
+                  <span>Apply Changes</span>
+                </button>
+                <button id="btn-reset-demo" class="btn-secondary">
+                  <span>Reset to Demo Mode</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Quota metrics -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i data-lucide="activity"></i>
+                <span>Plan Usage Quotas</span>
+              </h3>
+              <span class="ai-tag" id="quota-plan-badge" style="color: var(--amber); border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.08);">FREE PLAN</span>
+            </div>
+            
+            <div class="usage-ring-container">
+              <div class="ring-wrapper">
+                <div class="ring-svg-wrap">
+                  <svg style="transform: rotate(-90deg); width:120px; height:120px;">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"></circle>
+                    <circle class="ring-fill api" id="ring-api-fill" cx="60" cy="60" r="52"></circle>
+                  </svg>
+                  <div class="ring-text">
+                    <div class="ring-pct" id="ring-api-pct">0%</div>
+                    <div class="ring-sub">Used</div>
+                  </div>
+                </div>
+                <div class="ring-label">Weather Calls</div>
+                <div class="ring-caption" id="ring-api-caption">0 / 1,000</div>
+              </div>
+              
+              <div class="ring-wrapper">
+                <div class="ring-svg-wrap">
+                  <svg style="transform: rotate(-90deg); width:120px; height:120px;">
+                    <circle class="gauge-track" cx="60" cy="60" r="52"></circle>
+                    <circle class="ring-fill trees" id="ring-trees-fill" cx="60" cy="60" r="52"></circle>
+                  </svg>
+                  <div class="ring-text">
+                    <div class="ring-pct" id="ring-trees-pct">0%</div>
+                    <div class="ring-sub">Used</div>
+                  </div>
+                </div>
+                <div class="ring-label">Tree Analysis</div>
+                <div class="ring-caption" id="ring-trees-caption">0 / 100</div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+        
+        <!-- Live API Response Debugger (For developer interview review) -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <i data-lucide="terminal"></i>
+              <span>Raw JSON API Debugger</span>
+            </h3>
+            <button class="btn-secondary" id="btn-copy-debug-json" style="padding: 4px 10px; font-size: 11px;">
+              <i data-lucide="copy" style="width: 12px; margin-right: 4px;"></i>
+              <span>Copy Response</span>
+            </button>
+          </div>
+          <div style="background: rgba(0, 0, 0, 0.4); padding: 16px; border-radius: 8px; border: 1px solid var(--border-normal); overflow: hidden;">
+            <pre style="margin: 0; max-height: 280px; overflow-y: auto; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: #a5f3fc;" id="debug-json-pre">{ "message": "Execute a weather or forestry query to inspect raw JSON parameters." }</pre>
+          </div>
+        </div>
+        
+      </section>
+      
+    </div>
+    
+  </main>
+
+  <!-- Custom app logic script -->
+  <script src="app.js"></script>
+</body>
+</html>

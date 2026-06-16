@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeatherAI API Docs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;0,9..40,900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09111f;--bg2:#0d1a2e;--bg3:#112240;--surface:#0f1e35;--border:#1e3a5f;--border2:#1a3050;--accent:#2af5c8;--accent2:#0ea5e9;--text:#e2eaf5;--muted:#6b8aaa;--muted2:#4a6580;--red:#f87171;--green:#4ade80;--yellow:#fbbf24;--purple:#a78bfa;--sw:268px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.7;display:flex;min-height:100vh}
+#sidebar{position:fixed;top:0;left:0;width:var(--sw);height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;z-index:100}
+.sl{padding:22px 20px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.wm{font-family:'DM Sans',sans-serif;font-weight:800;font-size:18px;color:var(--accent);letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+.wm-badge{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:2px 6px;margin-top:4px;letter-spacing:.05em;display:inline-block}
+.sn{overflow-y:auto;flex:1;padding:10px 0 24px}
+.sn::-webkit-scrollbar{width:3px}.sn::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.nsl{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;padding:14px 20px 5px}
+.nl{display:flex;align-items:center;gap:7px;padding:6px 20px;color:var(--muted);text-decoration:none;font-size:13px;transition:color .15s,background .15s;border-left:2px solid transparent;margin-left:-1px}
+.nl:hover{color:var(--text);background:rgba(42,245,200,.04)}
+.nl.active{color:var(--accent);border-left-color:var(--accent);background:rgba(42,245,200,.06)}
+.nm{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;flex-shrink:0}
+.get{background:rgba(74,222,128,.15);color:#4ade80}.post{background:rgba(14,165,233,.15);color:#38bdf8}.del{background:rgba(248,113,113,.15);color:#f87171}.call{background:rgba(167,139,250,.15);color:#c4b5fd}
+#main{margin-left:var(--sw);flex:1;min-width:0}
+.topbar{position:sticky;top:0;background:rgba(9,17,31,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:11px 44px;display:flex;align-items:center;gap:10px;z-index:50}
+.tb-url{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 12px;display:flex;align-items:center;gap:6px;flex:1;max-width:440px}
+.tb-url span{color:var(--accent)}
+.tb-key{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 12px;color:var(--text);outline:none;width:250px;transition:border-color .2s}
+.tb-key::placeholder{color:var(--muted2)}.tb-key:focus{border-color:var(--accent)}
+.tb-lbl{font-size:12px;color:var(--muted);white-space:nowrap}
+.content{padding:0 44px 80px;max-width:880px}
+.hero{padding:52px 0 38px;border-bottom:1px solid var(--border)}
+.hero-eye{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-family:'DM Sans',sans-serif;font-weight:800;font-size:38px;letter-spacing:-.04em;line-height:1.1;color:#fff;margin-bottom:14px}
+.hero h1 span{color:var(--accent)}
+.hero-desc{font-size:15.5px;color:var(--muted);max-width:540px;margin-bottom:26px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:500;padding:4px 12px;border-radius:99px;border:1px solid}
+.pf{color:var(--muted);border-color:var(--muted2);background:rgba(107,138,170,.08)}
+.pp{color:#60a5fa;border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.08)}
+.ps{color:var(--accent);border-color:rgba(42,245,200,.4);background:rgba(42,245,200,.08)}
+.section{padding:44px 0 0;border-top:1px solid var(--border)}
+#intro{border-top:none}
+.stag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.stitle{font-family:'DM Sans',sans-serif;font-weight:700;font-size:24px;letter-spacing:-.03em;color:#fff;scroll-margin-top:76px}
+.sdesc{color:var(--muted);font-size:14px;margin-top:7px;max-width:580px}
+.sheader{margin-bottom:24px}
+.ep{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:18px;scroll-margin-top:76px}
+.eph{padding:15px 18px;display:flex;align-items:center;gap:11px;cursor:pointer;user-select:none;transition:background .15s}
+.eph:hover{background:rgba(255,255,255,.02)}
+.ep-path{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text);font-weight:500;flex:1}
+.ep-sum{font-size:12.5px;color:var(--muted)}
+.badge{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;padding:2px 6px;border-radius:3px;letter-spacing:.04em;white-space:nowrap}
+.bf{background:rgba(107,138,170,.15);color:var(--muted);border:1px solid var(--border)}
+.bp{background:rgba(96,165,250,.12);color:#60a5fa;border:1px solid rgba(96,165,250,.25)}
+.bsc{background:rgba(42,245,200,.1);color:var(--accent);border:1px solid rgba(42,245,200,.25)}
+.bc{background:rgba(167,139,250,.1);color:#c4b5fd;border:1px solid rgba(167,139,250,.25)}
+.chev{color:var(--muted2);transition:transform .2s;flex-shrink:0}
+.ep.open .chev{transform:rotate(180deg)}
+.epb{display:none;padding:0 18px 18px;border-top:1px solid var(--border2)}
+.ep.open .epb{display:block}
+.plbl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);letter-spacing:.08em;text-transform:uppercase;margin:16px 0 7px}
+.ptable{width:100%;border-collapse:collapse;font-size:13px}
+.ptable th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--muted2);letter-spacing:.06em;text-transform:uppercase;padding:0 8px 5px;border-bottom:1px solid var(--border2)}
+.ptable td{padding:7px 8px;border-bottom:1px solid rgba(30,58,95,.5);vertical-align:top}
+.ptable tr:last-child td{border-bottom:none}
+.pn{font-family:'JetBrains Mono',monospace;color:var(--accent2);font-size:12px;white-space:nowrap}
+.pt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--purple);background:rgba(167,139,250,.08);border-radius:3px;padding:1px 4px}
+.pr{font-size:10px;font-weight:600;color:var(--red);font-family:'JetBrains Mono',monospace}
+.po{font-size:10px;color:var(--muted2);font-family:'JetBrains Mono',monospace}
+.pd{color:var(--muted);font-size:13px;line-height:1.5}
+.try{margin-top:18px;background:var(--bg);border:1px solid var(--border2);border-radius:8px;overflow:hidden}
+.tryh{padding:9px 14px;background:var(--bg2);border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between}
+.tryt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.04em}
+.tryb{padding:14px}
+.pins{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.pr2{display:flex;align-items:center;gap:8px}
+.pr2 label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);width:96px;flex-shrink:0;text-align:right}
+.pr2 input,.pr2 select,.pr2 textarea{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;padding:6px 9px;outline:none;transition:border-color .2s}
+.pr2 textarea{resize:vertical;min-height:70px;line-height:1.5}
+.pr2 input:focus,.pr2 select:focus,.pr2 textarea:focus{border-color:var(--accent)}
+.pr2 select option{background:var(--bg2)}
+.btn-run{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#0b1628;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;padding:8px 16px;border:none;border-radius:6px;cursor:pointer;letter-spacing:.02em;transition:opacity .15s,transform .1s}
+.btn-run:hover{opacity:.9}.btn-run:active{transform:scale(.98)}.btn-run:disabled{opacity:.5;cursor:not-allowed}
+.resp{margin-top:12px;display:none}.resp.vis{display:block}
+.rmeta{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-family:'JetBrains Mono',monospace;font-size:11px}
+.sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sok{background:var(--green);box-shadow:0 0 6px var(--green)}.serr{background:var(--red);box-shadow:0 0 6px var(--red)}
+.cok{color:var(--green)}.cerr{color:var(--red)}
+.rtime{color:var(--muted2)}
+.rbody{background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);white-space:pre;overflow-x:auto;max-height:380px;overflow-y:auto;line-height:1.6}
+.rbody::-webkit-scrollbar{width:4px;height:4px}.rbody::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.rmeta{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rcopy{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);background:none;border:1px solid var(--border);border-radius:4px;padding:2px 7px;cursor:pointer;transition:color .15s,border-color .15s;display:none}
+.rcopy:hover{color:var(--accent);border-color:var(--accent)}
+.resp.vis .rcopy{display:inline-block}
+.jk{color:#7dd3fc}.js{color:#86efac}.jn{color:#fbbf24}.jb{color:#f472b6}.jnull{color:var(--muted)}
+.cb{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;overflow:hidden;margin:10px 0}
+.cbh{background:var(--bg3);border-bottom:1px solid var(--border2);padding:7px 13px;display:flex;align-items:center;justify-content:space-between}
+.cl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);letter-spacing:.06em;text-transform:uppercase}
+.cpbtn{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);background:none;border:1px solid var(--border);border-radius:4px;padding:2px 7px;cursor:pointer;transition:color .15s,border-color .15s}
+.cpbtn:hover{color:var(--accent);border-color:var(--accent)}
+.cb pre{padding:13px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.65;overflow-x:auto;color:var(--text);margin:0}
+.cb pre::-webkit-scrollbar{height:3px}.cb pre::-webkit-scrollbar-thumb{background:var(--border)}
+.callout{display:flex;gap:11px;padding:13px 15px;border-radius:8px;font-size:13px;line-height:1.6;margin:14px 0}
+.ci{background:rgba(14,165,233,.08);border:1px solid rgba(14,165,233,.2);color:#7dd3fc}
+.cw{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:#fbbf24}
+.cs{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);color:#86efac}
+.cion{flex-shrink:0;margin-top:1px}
+.ltable{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}
+.ltable th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--muted2);letter-spacing:.06em;text-transform:uppercase;padding:7px 11px;border-bottom:1px solid var(--border);background:var(--bg3)}
+.ltable td{padding:9px 11px;border-bottom:1px solid var(--border2);color:var(--text)}
+.ltable tr:last-child td{border-bottom:none}
+.tick{color:var(--green)}.cross{color:var(--red)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{width:12px;height:12px;border:2px solid rgba(0,0,0,.2);border-top-color:#0b1628;border-radius:50%;animation:spin .6s linear infinite}
+code{font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:3px;color:var(--accent)}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div class="sl">
+    <div class="wm">
+<svg width="22" height="22" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2af5c8"/><stop offset="100%" stop-color="#3a8eff"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path d="M18 4L9 18h8l-3 10L24 14h-8L18 4Z" fill="#03060f" stroke="#03060f" stroke-width="0.5" stroke-linejoin="round"/></svg>
+      <span style="font-weight:300">Weather</span><span style="color:var(--accent);font-weight:800">AI</span>
+    </div>
+    <div class="wm-badge">API v1 · DOCS</div>
+    <a href="https://weather-ai.co" style="display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:11px;color:var(--muted);text-decoration:none;transition:color .15s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">
+      <svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9,2 4,7 9,12"/></svg>
+      Back to weather-ai.co
+    </a>
+  </div>
+  <div class="sn">
+    <div class="nsl">Overview</div>
+    <a class="nl active" href="#intro">Introduction</a>
+    <a class="nl" href="#authentication">Authentication</a>
+    <a class="nl" href="#plans">Plans &amp; Limits</a>
+    <a class="nl" href="#errors">Error Codes</a>
+
+    <div class="nsl">Weather</div>
+    <a class="nl" href="#get-weather"><span class="nm get">GET</span>/v1/weather</a>
+    <a class="nl" href="#get-forecast"><span class="nm get">GET</span>/v1/forecast</a>
+    <a class="nl" href="#get-current"><span class="nm get">GET</span>/v1/current</a>
+    <a class="nl" href="#get-daily"><span class="nm get">GET</span>/v1/daily</a>
+    <a class="nl" href="#get-hourly"><span class="nm get">GET</span>/v1/hourly</a>
+    <a class="nl" href="#get-forecast14"><span class="nm get">GET</span>/v1/forecast14 <span style="font-size:9px;color:var(--accent2);margin-left:3px">PRO+</span></a>
+    <a class="nl" href="#get-insights"><span class="nm get">GET</span>/v1/insights <span style="font-size:9px;color:var(--accent2);margin-left:3px">PRO+</span></a>
+    <a class="nl" href="#get-weather-geo"><span class="nm get">GET</span>/v1/weather-geo</a>
+    <a class="nl" href="#get-ip-lookup"><span class="nm get">GET</span>/v1/ip-lookup <span style="font-size:9px;color:var(--accent2);margin-left:3px">PRO+</span></a>
+
+    <div class="nsl">Account</div>
+    <a class="nl" href="#get-usage"><span class="nm get">GET</span>/v1/usage</a>
+
+    <div class="nsl">Webhooks <span style="font-size:9px;color:var(--accent2);margin-left:3px">PRO+</span></div>
+    <a class="nl" href="#post-webhooks"><span class="nm post">POST</span>/v1/webhooks</a>
+    <a class="nl" href="#get-webhooks"><span class="nm get">GET</span>/v1/webhooks</a>
+    <a class="nl" href="#delete-webhook"><span class="nm del">DEL</span>/v1/webhooks/:id</a>
+
+    <div class="nsl">SMS / USSD <span style="font-size:9px;color:var(--accent);margin-left:3px">SCALE</span></div>
+    <a class="nl" href="#post-sms-send"><span class="nm post">POST</span>/v1/sms/send</a>
+    <a class="nl" href="#post-sms-alert"><span class="nm post">POST</span>/v1/sms/alert</a>
+    <a class="nl" href="#post-sms-register"><span class="nm post">POST</span>/v1/sms/bomet/register</a>
+    <a class="nl" href="#get-sms-stats"><span class="nm get">GET</span>/v1/sms/stats</a>
+    <a class="nl" href="#get-sms-health"><span class="nm get">GET</span>/v1/sms/health</a>
+
+    <div class="nsl">Trees / Forestry</div>
+    <a class="nl" href="#post-trees-analyze"><span class="nm post">POST</span>/v1/trees/analyze</a>
+    <a class="nl" href="#get-trees-history"><span class="nm get">GET</span>/v1/trees/history</a>
+    <a class="nl" href="#get-trees-quota"><span class="nm get">GET</span>/v1/trees/quota</a>
+    <a class="nl" href="#post-forestry-alias"><span class="nm post">POST</span>/v1/forestry/count-trees</a>
+
+    <div class="nsl">Billing Callables</div>
+    <a class="nl" href="#fn-cancel"><span class="nm call">FN</span>cancelSubscription</a>
+    <a class="nl" href="#fn-sms-access"><span class="nm call">FN</span>requestSmsAccess</a>
+    <a class="nl" href="#fn-contact-sales"><span class="nm call">FN</span>contactSales</a>
+    <a class="nl" href="#fn-paystack-config"><span class="nm call">FN</span>getPaystackConfig</a>
+  </div>
+</nav>
+
+<div id="main">
+  <div class="topbar">
+    <div class="tb-url"><span>BASE URL</span>https://api.weather-ai.co</div>
+    <span class="tb-lbl">API Key</span>
+    <input id="gak" class="tb-key" type="password" placeholder="wai_••••••••••••••••" autocomplete="off">
+  </div>
+
+  <div class="content">
+
+    <!-- HERO -->
+    <div class="hero" id="intro">
+      <div class="hero-eye">Developer Reference</div>
+      <h1>WeatherAI <span>API</span><br>Documentation</h1>
+      <p class="hero-desc">Real-time and forecast weather data with AI-generated summaries, SMS/USSD delivery, webhook subscriptions, and usage analytics — all behind a single REST API.</p>
+      <div class="pills">
+        <div class="pill pf">Free — 1K req/mo</div>
+        <div class="pill pp">Pro — 50K req/mo</div>
+        <div class="pill ps">Scale — 500K req/mo + SMS</div>
+      </div>
+    </div>
+
+    <!-- AUTH -->
+    <div class="section" id="authentication">
+      <div class="sheader">
+        <div class="stag">Setup</div>
+        <h2 class="stitle">Authentication</h2>
+        <p class="sdesc">Every request must include your API key as a Bearer token. Keys are prefixed <code>wai_</code> and scoped to your plan.</p>
+      </div>
+      <div class="callout ci"><span class="cion">ℹ</span><span>Generate keys from <strong>Dashboard → API Keys</strong>. Keys are SHA-256 hashed before storage — the plaintext is only shown once on creation.</span></div>
+      <div class="cb"><div class="cbh"><span class="cl">HTTP Header</span><button class="cpbtn" onclick="cp(this)">Copy</button></div><pre>Authorization: Bearer wai_&lt;your_api_key&gt;</pre></div>
+      <div class="cb"><div class="cbh"><span class="cl">cURL</span><button class="cpbtn" onclick="cp(this)">Copy</button></div><pre>curl https://api.weather-ai.co/v1/weather?lat=-1.2921&amp;lon=36.8219 \
+  -H "Authorization: Bearer wai_your_key_here"</pre></div>
+      <div class="cb"><div class="cbh"><span class="cl">JavaScript</span><button class="cpbtn" onclick="cp(this)">Copy</button></div><pre>const res = await fetch(
+  'https://api.weather-ai.co/v1/weather?lat=-1.2921&lon=36.8219',
+  { headers: { Authorization: 'Bearer wai_your_key_here' } }
+);
+const data = await res.json();</pre></div>
+    </div>
+
+    <!-- PLANS -->
+    <div class="section" id="plans">
+      <div class="sheader">
+        <div class="stag">Billing</div>
+        <h2 class="stitle">Plans &amp; Rate Limits</h2>
+        <p class="sdesc">Limits reset on a 30-day rolling period from subscription date, not calendar month.</p>
+      </div>
+      <table class="ltable">
+        <thead><tr><th>Plan</th><th>Requests/mo</th><th>AI Requests/mo</th><th>Forecast days</th><th>Webhooks</th><th>SMS/USSD</th><th>Team seats</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-weight:600">Free</td><td>1,000</td><td>200</td><td>7</td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td>1</td></tr>
+          <tr><td style="color:#60a5fa;font-family:'JetBrains Mono',monospace;font-weight:600">Pro</td><td>50,000</td><td>10,000</td><td>14</td><td><span class="tick">✓</span> up to 10</td><td><span class="cross">✕</span></td><td>5</td></tr>
+          <tr><td style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:600">Scale</td><td>500,000</td><td>100,000</td><td>16</td><td><span class="tick">✓</span> up to 50</td><td><span class="tick">✓</span> approval req.</td><td>20</td></tr>
+        </tbody>
+      </table>
+      <div class="callout cw"><span class="cion">⚠</span><span>Add <code>?ai=false</code> to skip Gemini AI summaries and preserve your AI quota.</span></div>
+      <div class="cb"><div class="cbh"><span class="cl">Rate Limit Headers</span></div><pre>X-RateLimit-Limit:     50000      # monthly cap
+X-RateLimit-Remaining: 49987      # requests remaining
+X-RateLimit-Reset:     1717977600 # unix epoch reset time</pre></div>
+    </div>
+
+    <!-- ERRORS -->
+    <div class="section" id="errors">
+      <div class="sheader"><div class="stag">Reference</div><h2 class="stitle">Error Codes</h2></div>
+      <table class="ltable">
+        <thead><tr><th>Status</th><th>Meaning</th><th>Common cause</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:'JetBrains Mono',monospace;color:var(--red)">401</td><td>Unauthorized</td><td>Missing, malformed, or revoked API key</td></tr>
+          <tr><td style="font-family:'JetBrains Mono',monospace;color:var(--red)">403</td><td>Forbidden</td><td>Plan doesn't include this feature; SMS not yet enabled</td></tr>
+          <tr><td style="font-family:'JetBrains Mono',monospace;color:var(--yellow)">429</td><td>Too Many Requests</td><td>Monthly quota exceeded — check <code>X-RateLimit-Reset</code></td></tr>
+          <tr><td style="font-family:'JetBrains Mono',monospace;color:var(--yellow)">400</td><td>Bad Request</td><td>Missing required parameters</td></tr>
+          <tr><td style="font-family:'JetBrains Mono',monospace;color:var(--red)">500</td><td>Internal Error</td><td>Server-side issue — retry with exponential backoff</td></tr>
+          <tr><td style="font-family:'JetBrains Mono',monospace;color:var(--red)">503</td><td>Service Unavailable</td><td>Database unreachable — fail-closed for SMS gates</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- WEATHER -->
+    <div class="section">
+      <div class="sheader"><div class="stag">Weather Endpoints</div><h2 class="stitle">Weather API</h2><p class="sdesc">Fetch current conditions and multi-day forecasts by coordinates. Gemini AI summaries included by default.</p></div>
+
+      <div class="ep open" id="get-weather">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/weather</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Current conditions + forecast</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="plbl">Query Parameters</div>
+          <table class="ptable">
+            <thead><tr><th>Param</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">lat</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Latitude e.g. -1.2921</td></tr>
+              <tr><td class="pn">lon</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Longitude e.g. 36.8219</td></tr>
+              <tr><td class="pn">days</td><td><span class="pt">integer</span></td><td><span class="po">optional</span></td><td class="pd">Forecast days (1–7 Free, 1–14 Pro, 1–16 Scale). Default: 7</td></tr>
+              <tr><td class="pn">ai</td><td><span class="pt">boolean</span></td><td><span class="po">optional</span></td><td class="pd">Include AI summary. Default: true</td></tr>
+              <tr><td class="pn">units</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd"><code>metric</code> (°C) or <code>imperial</code> (°F). Default: metric</td></tr>
+              <tr><td class="pn">lang</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Language code for AI summary e.g. <code>en</code>, <code>sw</code>. Default: en</td></tr>
+            </tbody>
+          </table>
+          <div class="try">
+            <div class="tryh"><span class="tryt">⚡ TRY IT</span><span style="font-size:11px;color:var(--muted2);font-family:'JetBrains Mono',monospace">key from top bar</span></div>
+            <div class="tryb">
+              <div class="pins">
+                <div class="pr2"><label>lat</label><input id="w-lat" value="-1.2921"></div>
+                <div class="pr2"><label>lon</label><input id="w-lon" value="36.8219"></div>
+                <div class="pr2"><label>days</label><input id="w-days" value="3"></div>
+                <div class="pr2"><label>ai</label><select id="w-ai"><option value="true">true</option><option value="false">false</option></select></div>
+                <div class="pr2"><label>units</label><select id="w-units"><option value="metric">metric</option><option value="imperial">imperial</option></select></div>
+              </div>
+              <button class="btn-run" onclick="run('weather')"><span id="weather-inner">▶ Send Request</span></button>
+              <div class="resp" id="weather-resp">
+                <div class="rmeta"><div class="sdot" id="weather-dot"></div><span id="weather-code"></span><span class="rtime" id="weather-time"></span><button class="rcopy cpbtn" id="weather-copy" onclick="cpResp('weather')">Copy</button></div>
+                <div class="rbody" id="weather-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="get-forecast">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/forecast</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Alias of /v1/weather</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="callout ci" style="margin-top:12px"><span class="cion">ℹ</span><span>Convenience alias for <code>/v1/weather</code>. Accepts identical parameters, returns the same shape.</span></div>
+          <div class="try">
+            <div class="tryh"><span class="tryt">⚡ TRY IT</span></div>
+            <div class="tryb">
+              <div class="pins">
+                <div class="pr2"><label>lat</label><input id="f-lat" value="-1.2921"></div>
+                <div class="pr2"><label>lon</label><input id="f-lon" value="36.8219"></div>
+                <div class="pr2"><label>days</label><input id="f-days" value="7"></div>
+                <div class="pr2"><label>ai</label><select id="f-ai"><option value="false">false</option><option value="true">true</option></select></div>
+              </div>
+              <button class="btn-run" onclick="run('forecast')"><span id="forecast-inner">▶ Send Request</span></button>
+              <div class="resp" id="forecast-resp">
+                <div class="rmeta"><div class="sdot" id="forecast-dot"></div><span id="forecast-code"></span><span class="rtime" id="forecast-time"></span><button class="rcopy cpbtn" id="forecast-copy" onclick="cpResp('forecast')">Copy</button></div>
+                <div class="rbody" id="forecast-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="get-current">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/current</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Current conditions only</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="callout ci" style="margin-top:12px"><span class="cion">ℹ</span><span>Returns present-moment weather conditions. Delegates to the same handler as <code>/v1/weather</code> — accepts identical parameters.</span></div>
+          <table class="ptable">
+            <thead><tr><th>Param</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">lat</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Latitude e.g. -1.2921</td></tr>
+              <tr><td class="pn">lon</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Longitude e.g. 36.8219</td></tr>
+              <tr><td class="pn">ai</td><td><span class="pt">boolean</span></td><td><span class="po">optional</span></td><td class="pd">Include AI summary. Default: true</td></tr>
+              <tr><td class="pn">units</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd"><code>metric</code> or <code>imperial</code>. Default: metric</td></tr>
+              <tr><td class="pn">lang</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Language code for AI summary. Default: en</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ep" id="get-daily">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/daily</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Daily forecast breakdown</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="callout ci" style="margin-top:12px"><span class="cion">ℹ</span><span>Day-by-day forecast. Delegates to the same handler as <code>/v1/weather</code> — accepts identical parameters.</span></div>
+          <table class="ptable">
+            <thead><tr><th>Param</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">lat</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Latitude e.g. -1.2921</td></tr>
+              <tr><td class="pn">lon</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Longitude e.g. 36.8219</td></tr>
+              <tr><td class="pn">days</td><td><span class="pt">integer</span></td><td><span class="po">optional</span></td><td class="pd">Forecast days (1–7 Free, 1–14 Pro, 1–16 Scale). Default: 7</td></tr>
+              <tr><td class="pn">ai</td><td><span class="pt">boolean</span></td><td><span class="po">optional</span></td><td class="pd">Include AI summary. Default: true</td></tr>
+              <tr><td class="pn">units</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd"><code>metric</code> or <code>imperial</code>. Default: metric</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ep" id="get-hourly">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/hourly</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Hourly forecast breakdown</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="callout ci" style="margin-top:12px"><span class="cion">ℹ</span><span>Hour-by-hour forecast data. Delegates to the same handler as <code>/v1/weather</code> — accepts identical parameters.</span></div>
+          <table class="ptable">
+            <thead><tr><th>Param</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">lat</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Latitude e.g. -1.2921</td></tr>
+              <tr><td class="pn">lon</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Longitude e.g. 36.8219</td></tr>
+              <tr><td class="pn">days</td><td><span class="pt">integer</span></td><td><span class="po">optional</span></td><td class="pd">Forecast days (1–7 Free, 1–14 Pro, 1–16 Scale). Default: 7</td></tr>
+              <tr><td class="pn">ai</td><td><span class="pt">boolean</span></td><td><span class="po">optional</span></td><td class="pd">Include AI summary. Default: true</td></tr>
+              <tr><td class="pn">units</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd"><code>metric</code> or <code>imperial</code>. Default: metric</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ep" id="get-forecast14">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/forecast14</span>
+          <span class="badge bp">PRO+</span><span class="ep-sum">14-day extended forecast</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="callout cw" style="margin-top:12px"><span class="cion">⚠</span><span>Requires <strong>Pro or Scale</strong> plan. Free-plan keys receive a <code>403</code>.</span></div>
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Extended 14-day forecast endpoint. Accepts identical parameters to <code>/v1/weather</code>; the <code>days</code> parameter is capped at 14 for Pro and 16 for Scale.</p>
+          <table class="ptable">
+            <thead><tr><th>Param</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">lat</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Latitude e.g. -1.2921</td></tr>
+              <tr><td class="pn">lon</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Longitude e.g. 36.8219</td></tr>
+              <tr><td class="pn">days</td><td><span class="pt">integer</span></td><td><span class="po">optional</span></td><td class="pd">Forecast days up to 14 (Pro) or 16 (Scale). Default: 14</td></tr>
+              <tr><td class="pn">ai</td><td><span class="pt">boolean</span></td><td><span class="po">optional</span></td><td class="pd">Include AI summary. Default: true</td></tr>
+              <tr><td class="pn">units</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd"><code>metric</code> or <code>imperial</code>. Default: metric</td></tr>
+              <tr><td class="pn">lang</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Language code for AI summary. Default: en</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ep" id="get-insights">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/insights</span>
+          <span class="badge bp">PRO+</span><span class="ep-sum">AI-powered weather insights</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="callout cw" style="margin-top:12px"><span class="cion">⚠</span><span>Requires <strong>Pro or Scale</strong> plan. Free-plan keys receive a <code>403</code>.</span></div>
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Returns weather data with enhanced Gemini AI analysis — agronomic context, risk flags, and actionable recommendations alongside standard forecast fields. Delegates to the same handler as <code>/v1/weather</code>; AI is always enabled.</p>
+          <table class="ptable">
+            <thead><tr><th>Param</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">lat</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Latitude e.g. -1.2921</td></tr>
+              <tr><td class="pn">lon</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Longitude e.g. 36.8219</td></tr>
+              <tr><td class="pn">days</td><td><span class="pt">integer</span></td><td><span class="po">optional</span></td><td class="pd">Forecast days (plan-limited). Default: 7</td></tr>
+              <tr><td class="pn">units</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd"><code>metric</code> or <code>imperial</code>. Default: metric</td></tr>
+              <tr><td class="pn">lang</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Language code for AI summary. Default: en</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ep" id="get-weather-geo">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/weather-geo</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Weather + IP geo-detection</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Auto-detects caller location from IP when <code>?ip=auto</code>. Returns weather + geo metadata in response headers.</p>
+          <table class="ptable">
+            <thead><tr><th>Param</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">ip</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Pass <code>auto</code> to detect from request IP, or an explicit IP</td></tr>
+              <tr><td class="pn">lat</td><td><span class="pt">float</span></td><td><span class="po">optional</span></td><td class="pd">Override detected latitude</td></tr>
+              <tr><td class="pn">lon</td><td><span class="pt">float</span></td><td><span class="po">optional</span></td><td class="pd">Override detected longitude</td></tr>
+              <tr><td class="pn">days</td><td><span class="pt">integer</span></td><td><span class="po">optional</span></td><td class="pd">Forecast days (plan-limited)</td></tr>
+              <tr><td class="pn">ai</td><td><span class="pt">boolean</span></td><td><span class="po">optional</span></td><td class="pd">Include AI summary. Default: true</td></tr>
+            </tbody>
+          </table>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">Response Headers</span></div><pre>X-Country: KE
+X-Region:  Nairobi County
+X-City:    Nairobi</pre></div>
+          <div class="try">
+            <div class="tryh"><span class="tryt">⚡ TRY IT</span></div>
+            <div class="tryb">
+              <div class="pins">
+                <div class="pr2"><label>ip</label><input id="g-ip" value="auto"></div>
+                <div class="pr2"><label>days</label><input id="g-days" value="3"></div>
+                <div class="pr2"><label>ai</label><select id="g-ai"><option value="false">false</option><option value="true">true</option></select></div>
+              </div>
+              <button class="btn-run" onclick="run('geo')"><span id="geo-inner">▶ Send Request</span></button>
+              <div class="resp" id="geo-resp">
+                <div class="rmeta"><div class="sdot" id="geo-dot"></div><span id="geo-code"></span><span class="rtime" id="geo-time"></span><button class="rcopy cpbtn" id="geo-copy" onclick="cpResp('geo')">Copy</button></div>
+                <div class="rbody" id="geo-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep" id="get-ip-lookup">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/ip-lookup</span>
+          <span class="badge bp">PRO+</span><span class="ep-sum">Resolve IP address to geo coordinates</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Resolves an IP address to latitude, longitude, city, region, country, and timezone. Pass <code>?ip=auto</code> (default) to detect from the request IP, or supply any explicit IPv4/IPv6 address.</p>
+          <table class="ptable">
+            <thead><tr><th>Param</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">ip</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">IP to resolve. Pass <code>auto</code> (default) to detect from request, or an explicit IPv4/IPv6 address</td></tr>
+            </tbody>
+          </table>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">Response</span></div><pre>{
+  "ip":       "41.90.64.1",
+  "ip_hash":  "a3f1...",
+  "ip_version": "v4",
+  "geo": {
+    "lat":      -1.2921,
+    "lon":      36.8219,
+    "city":     "Nairobi",
+    "region":   "Nairobi County",
+    "country":  "KE",
+    "timezone": "Africa/Nairobi"
+  }
+}</pre></div>
+          <div class="try">
+            <div class="tryh"><span class="tryt">⚡ TRY IT</span></div>
+            <div class="tryb">
+              <div class="pins">
+                <div class="pr2"><label>ip</label><input id="il-ip" value="auto" placeholder="auto or 1.2.3.4"></div>
+              </div>
+              <button class="btn-run" onclick="run('iplookup')"><span id="iplookup-inner">▶ Send Request</span></button>
+              <div class="resp" id="iplookup-resp">
+                <div class="rmeta"><div class="sdot" id="iplookup-dot"></div><span id="iplookup-code"></span><span class="rtime" id="iplookup-time"></span><button class="rcopy cpbtn" id="iplookup-copy" onclick="cpResp('iplookup')">Copy</button></div>
+                <div class="rbody" id="iplookup-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USAGE -->
+    <div class="section">
+      <div class="sheader"><div class="stag">Account</div><h2 class="stitle">Usage &amp; Quota</h2></div>
+      <div class="ep open" id="get-usage">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/usage</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Billing period usage stats</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Returns request counts, AI request counts, plan limits, and billing period start/end. No query parameters.</p>
+          <div class="try">
+            <div class="tryh"><span class="tryt">⚡ TRY IT</span></div>
+            <div class="tryb">
+              <button class="btn-run" onclick="run('usage')"><span id="usage-inner">▶ Send Request</span></button>
+              <div class="resp" id="usage-resp">
+                <div class="rmeta"><div class="sdot" id="usage-dot"></div><span id="usage-code"></span><span class="rtime" id="usage-time"></span><button class="rcopy cpbtn" id="usage-copy" onclick="cpResp('usage')">Copy</button></div>
+                <div class="rbody" id="usage-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEBHOOKS -->
+    <div class="section">
+      <div class="sheader"><div class="stag">Webhooks</div><h2 class="stitle">Webhooks <span class="badge bp" style="font-size:9px;vertical-align:middle">PRO+</span></h2><p class="sdesc">Subscribe to weather trigger events. WeatherAI POSTs to your URL when conditions are met.</p></div>
+
+      <div class="ep" id="post-webhooks">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm post">POST</span><span class="ep-path">/v1/webhooks</span>
+          <span class="badge bp">PRO+</span><span class="ep-sum">Create a webhook subscription</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="plbl">Request Body (JSON)</div>
+          <table class="ptable">
+            <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">url</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">HTTPS endpoint to receive POST payloads</td></tr>
+              <tr><td class="pn">lat</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Latitude of location to monitor</td></tr>
+              <tr><td class="pn">lon</td><td><span class="pt">float</span></td><td><span class="pr">required</span></td><td class="pd">Longitude of location to monitor</td></tr>
+              <tr><td class="pn">triggers</td><td><span class="pt">string[]</span></td><td><span class="pr">required</span></td><td class="pd">e.g. <code>["rain","extreme_wind","frost"]</code></td></tr>
+              <tr><td class="pn">timezone</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">IANA timezone. Default: UTC</td></tr>
+            </tbody>
+          </table>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">Example</span><button class="cpbtn" onclick="cp(this)">Copy</button></div><pre>POST /v1/webhooks
+Authorization: Bearer wai_your_key
+Content-Type: application/json
+
+{
+  "url":      "https://yourapp.com/weather-hook",
+  "lat":      -1.2921,
+  "lon":      36.8219,
+  "triggers": ["rain", "extreme_wind"],
+  "timezone": "Africa/Nairobi"
+}</pre></div>
+          <div class="callout cs"><span class="cion">✓</span><span>Pro supports up to <strong>10</strong> webhooks. Scale supports up to <strong>50</strong>.</span></div>
+        </div>
+      </div>
+
+      <div class="ep" id="get-webhooks">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/webhooks</span>
+          <span class="badge bp">PRO+</span><span class="ep-sum">List your webhooks</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px">Returns all active webhook subscriptions for your account.</p>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">Response</span></div><pre>{
+  "webhooks": [
+    {
+      "id":        "abc123",
+      "url":       "https://yourapp.com/hook",
+      "lat":       -1.2921,
+      "lon":       36.8219,
+      "triggers":  ["rain"],
+      "timezone":  "Africa/Nairobi",
+      "active":    true,
+      "createdAt": "2024-11-01T10:00:00Z"
+    }
+  ]
+}</pre></div>
+        </div>
+      </div>
+
+      <div class="ep" id="delete-webhook">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm del">DEL</span><span class="ep-path">/v1/webhooks/:id</span>
+          <span class="badge bp">PRO+</span><span class="ep-sum">Delete a webhook</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px">Permanently deletes a webhook. Returns <code>404</code> if not found or owned by another account.</p>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">cURL</span><button class="cpbtn" onclick="cp(this)">Copy</button></div><pre>curl -X DELETE https://api.weather-ai.co/v1/webhooks/abc123 \
+  -H "Authorization: Bearer wai_your_key"</pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SMS -->
+    <div class="section">
+      <div class="sheader"><div class="stag">SMS / USSD</div><h2 class="stitle">SMS API <span class="badge bsc" style="font-size:9px;vertical-align:middle">SCALE ONLY</span></h2><p class="sdesc">Programmatic SMS delivery and farmer registration. Requires Scale plan + admin compliance approval.</p></div>
+
+      <div class="callout cw"><span class="cion">⚠</span><span>SMS routes require (1) Scale plan and (2) <strong>smsEnabled = true</strong> on your account — set by admin after compliance review. Submit documents via Billing panel → Request SMS Access. Until approved, calls return <code>403 SMS_NOT_ENABLED</code>.</span></div>
+
+      <div class="ep" id="post-sms-send">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm post">POST</span><span class="ep-path">/v1/sms/send</span>
+          <span class="badge bsc">SCALE</span><span class="ep-sum">Send an SMS message</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="plbl">Request Body (JSON)</div>
+          <table class="ptable">
+            <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">to</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Recipient phone in E.164 format e.g. <code>+254712345678</code></td></tr>
+              <tr><td class="pn">message</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">SMS body text (max 160 chars per segment)</td></tr>
+              <tr><td class="pn">type</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Type tag for analytics. Default: <code>general</code></td></tr>
+              <tr><td class="pn">pilotTag</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Pilot programme identifier for grouping in SMS stats</td></tr>
+            </tbody>
+          </table>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">Example</span><button class="cpbtn" onclick="cp(this)">Copy</button></div><pre>POST /v1/sms/send
+Authorization: Bearer wai_your_key
+
+{
+  "to":      "+254712345678",
+  "message": "Heavy rain expected tomorrow. Plan ahead.",
+  "type":    "weather_alert"
+}</pre></div>
+        </div>
+      </div>
+
+      <div class="ep" id="post-sms-alert">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm post">POST</span><span class="ep-path">/v1/sms/alert</span>
+          <span class="badge bsc">SCALE</span><span class="ep-sum">Send a structured alert</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Sends a formatted weather alert using a predefined template keyed by <code>alertType</code>.</p>
+          <table class="ptable">
+            <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">to</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Recipient phone in E.164</td></tr>
+              <tr><td class="pn">alertType</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd"><code>rain</code> · <code>frost</code> · <code>extreme_wind</code> · <code>drought</code></td></tr>
+              <tr><td class="pn">data</td><td><span class="pt">object</span></td><td><span class="po">optional</span></td><td class="pd">Context merged into template e.g. <code>{"mm":45,"day":"tomorrow"}</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ep" id="post-sms-register">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm post">POST</span><span class="ep-path">/v1/sms/bomet/register</span>
+          <span class="badge bsc">SCALE</span><span class="ep-sum">Register a Bomet farmer</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Registers a farmer in the Bomet Agricultural Alert System. Creates a profile and schedules daily weather SMS alerts.</p>
+          <table class="ptable">
+            <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">phone</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Farmer's phone (E.164)</td></tr>
+              <tr><td class="pn">name</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Full name</td></tr>
+              <tr><td class="pn">location</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Village/ward e.g. <code>Bomet Central</code></td></tr>
+              <tr><td class="pn">cropType</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Primary crop e.g. <code>maize</code> · <code>tea</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ep" id="get-sms-stats">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/sms/stats</span>
+          <span class="badge bsc">SCALE</span><span class="ep-sum">SMS usage statistics</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb"><p style="color:var(--muted);font-size:13px;margin-top:12px">Returns delivery stats, message counts by type, gateway usage, and opt-out rates. No parameters.</p></div>
+      </div>
+
+      <div class="ep" id="get-sms-health">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/sms/health</span>
+          <span class="badge bsc">SCALE</span><span class="ep-sum">SMS gateway health check</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px">Connectivity status for the SMS gateway and Africa's Talking fallback.</p>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">Example Response</span></div><pre>{
+  "gateway":   "ok",
+  "fallback":  "ok",
+  "lastCheck": "2025-05-20T07:58:00Z",
+  "latencyMs": 142
+}</pre></div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- TREES / FORESTRY -->
+    <div class="section" id="trees">
+      <div class="sheader">
+        <div class="stag">Agroforestry</div>
+        <h2 class="stitle">Trees &amp; Forestry API</h2>
+        <p class="sdesc">Upload drone, aerial, or satellite images to automatically count tree crowns, assess canopy health, and get agronomic recommendations — powered by OpenCV computer vision and Gemini AI.</p>
+      </div>
+      <table class="ltable" style="margin-bottom:18px">
+        <thead><tr><th>Plan</th><th>Analyses / month</th><th>CV engine</th><th>Overlay image</th><th>Gemini context</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--muted);font-family:'JetBrains Mono',monospace;font-weight:600">Free</td><td>5</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+          <tr><td style="color:#60a5fa;font-family:'JetBrains Mono',monospace;font-weight:600">Pro</td><td>100</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+          <tr><td style="color:var(--accent);font-family:'JetBrains Mono',monospace;font-weight:600">Scale</td><td>Unlimited</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        </tbody>
+      </table>
+
+      <!-- POST /v1/trees/analyze -->
+      <div class="ep open" id="post-trees-analyze">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm post">POST</span><span class="ep-path">/v1/trees/analyze</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Count trees + assess canopy health from image</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Upload a farm image (drone, aerial, satellite) as <code>multipart/form-data</code>. Returns tree count, density, health breakdown, an annotated overlay image, and Gemini-powered agronomic observations.</p>
+          <div class="plbl">Form Fields</div>
+          <table class="ptable">
+            <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">image</td><td><span class="pt">file</span></td><td><span class="pr">required</span></td><td class="pd">JPEG, PNG, or WEBP — max 20 MB</td></tr>
+              <tr><td class="pn">farmerId</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Your farmer / plot identifier — echoed in response</td></tr>
+              <tr><td class="pn">county</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">County or region — provides context for Gemini</td></tr>
+              <tr><td class="pn">landAcres</td><td><span class="pt">float</span></td><td><span class="po">optional</span></td><td class="pd">Plot size in acres — enables <code>tree_density_per_acre</code></td></tr>
+              <tr><td class="pn">location</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Human-readable farm name or GPS description</td></tr>
+              <tr><td class="pn">notes</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Extra context for Gemini e.g. "Tea plantation, recently pruned"</td></tr>
+            </tbody>
+          </table>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">cURL Example</span><button class="cpbtn" onclick="cp(this)">Copy</button></div><pre>curl -X POST https://api.weather-ai.co/v1/trees/analyze \
+  -H "Authorization: Bearer wai_your_key" \
+  -F "image=@/path/to/farm.jpg" \
+  -F "farmerId=F-001" \
+  -F "county=Bomet" \
+  -F "landAcres=2.5" \
+  -F "notes=Tea plantation"</pre></div>
+          <div class="cb" style="margin-top:10px"><div class="cbh"><span class="cl">Response 200</span></div><pre>{
+  "analysis_id":           "Kx8mP2qRvTnZ",
+  "timestamp":             "2026-06-01T09:15:00.000Z",
+  "farmer_id":             "F-001",
+  "county":                "Bomet",
+  "location":              "Kapkimolwa Farm, Block C",
+  "land_acres":            2.5,
+  "total_tree_count":      84,
+  "tree_density_per_acre": 33.6,
+  "confidence_score":      0.87,
+  "canopy_coverage_pct":   41.2,
+  "tree_health": {
+    "healthy":             68,
+    "needs_care":          12,
+    "needs_replacement":    4
+  },
+  "low_confidence":        false,
+  "tree_species_guess":    "Tea (Camellia sinensis)",
+  "observations": [
+    "Dense canopy in northern quadrant — possible over-crowding",
+    "3 trees near water source show yellowing — likely waterlogging"
+  ],
+  "recommendations": [
+    "Consider thinning northern section to improve light penetration",
+    "Improve drainage around water source trees"
+  ],
+  "original_image_url":    "https://storage.googleapis.com/…/original.jpg",
+  "overlay_image_url":     "https://storage.googleapis.com/…/overlay.jpg",
+  "cv_debug": {
+    "orig_resolution": "4000x3000",
+    "work_resolution": "1500x1125",
+    "canopy_px":       412500,
+    "peaks_detected":  91,
+    "after_area_filter": 84
+  }
+}</pre></div>
+
+          <!-- PLAYGROUND -->
+          <div class="try">
+            <div class="tryh">
+              <span class="tryt">⚡ TRY IT — Image Upload</span>
+              <span style="font-size:11px;color:var(--muted2);font-family:'JetBrains Mono',monospace">multipart/form-data</span>
+            </div>
+            <div class="tryb">
+
+              <!-- Drop zone -->
+              <div id="tree-dropzone"
+                onclick="document.getElementById('tree-file').click()"
+                ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+                ondragleave="this.style.borderColor='var(--border)'"
+                ondrop="event.preventDefault();this.style.borderColor='var(--border)';onTreeDrop(event)"
+                style="border:2px dashed var(--border);border-radius:8px;padding:28px 20px;text-align:center;cursor:pointer;margin-bottom:14px;transition:border-color .2s,background .2s;position:relative">
+                <input type="file" id="tree-file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="onTreeFile(this.files[0])">
+                <div id="tree-drop-inner">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--muted2)" stroke-width="1.5" style="margin-bottom:8px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Drop a farm image here or <span style="color:var(--accent)">click to browse</span></div>
+                  <div style="font-size:11px;color:var(--muted2);font-family:'JetBrains Mono',monospace">JPEG · PNG · WEBP · max 20 MB</div>
+                </div>
+                <div id="tree-preview-wrap" style="display:none">
+                  <img id="tree-preview" style="max-height:180px;max-width:100%;border-radius:6px;object-fit:contain">
+                  <div id="tree-file-name" style="font-size:11px;color:var(--muted2);margin-top:8px;font-family:'JetBrains Mono',monospace"></div>
+                  <button onclick="clearTreeFile(event)" style="margin-top:8px;font-size:11px;color:var(--red);background:none;border:1px solid rgba(248,113,113,.3);border-radius:4px;padding:2px 8px;cursor:pointer;font-family:'DM Sans',sans-serif">✕ Remove image</button>
+                </div>
+              </div>
+
+              <div class="pins">
+                <div class="pr2"><label>farmerId</label><input id="ta-farmerid" placeholder="F-001 (optional)"></div>
+                <div class="pr2"><label>county</label><input id="ta-county" placeholder="Bomet (optional)"></div>
+                <div class="pr2"><label>landAcres</label><input id="ta-acres" type="number" step="0.01" min="0" placeholder="2.5 (optional)"></div>
+                <div class="pr2"><label>location</label><input id="ta-location" placeholder="Farm name or GPS (optional)"></div>
+                <div class="pr2"><label>notes</label><input id="ta-notes" placeholder="Tea plantation, recently pruned…"></div>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap">
+                <button class="btn-run" id="tree-analyze-btn" onclick="runTreeAnalyze()"><span id="tree-analyze-inner">▶ Analyze Image</span></button>
+                <span id="tree-quota-badge" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted2)"></span>
+              </div>
+
+              <!-- Progress -->
+              <div id="tree-progress" style="display:none;margin-top:14px">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted2);margin-bottom:6px" id="tree-progress-label">Uploading image…</div>
+                <div style="background:var(--bg3);border-radius:4px;height:4px;overflow:hidden">
+                  <div id="tree-progress-bar" style="height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .5s ease;border-radius:4px"></div>
+                </div>
+              </div>
+
+              <div class="resp" id="tree-analyze-resp">
+                <div class="rmeta">
+                  <div class="sdot" id="tree-analyze-dot"></div>
+                  <span id="tree-analyze-code"></span>
+                  <span class="rtime" id="tree-analyze-time"></span>
+                  <button class="rcopy cpbtn" id="tree-analyze-copy" onclick="cpResp('tree-analyze')">Copy JSON</button>
+                </div>
+                <!-- Overlay + stats strip (shown when overlay_image_url present) -->
+                <div id="tree-result-panel" style="display:none;margin-bottom:12px">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+                    <div>
+                      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Original</div>
+                      <img id="tree-orig-img" style="width:100%;border-radius:6px;border:1px solid var(--border2)" alt="Original">
+                    </div>
+                    <div>
+                      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Annotated Overlay</div>
+                      <img id="tree-overlay-img" style="width:100%;border-radius:6px;border:1px solid var(--border2)" alt="Overlay">
+                    </div>
+                  </div>
+                  <div id="tree-stats-strip" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px"></div>
+                  <div id="tree-obs-panel" style="display:none">
+                    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">Observations &amp; Recommendations</div>
+                    <div id="tree-obs-list" style="font-size:12.5px;color:var(--muted);line-height:1.7"></div>
+                  </div>
+                </div>
+                <div class="rbody" id="tree-analyze-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /v1/trees/history -->
+      <div class="ep" id="get-trees-history">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/trees/history</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">List past analyses for your account</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Returns a paginated list of past tree analyses for the authenticated caller, ordered newest first.</p>
+          <table class="ptable">
+            <thead><tr><th>Param</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">limit</td><td><span class="pt">integer</span></td><td><span class="po">optional</span></td><td class="pd">Results per page (default 20, max 100)</td></tr>
+              <tr><td class="pn">cursor</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Pagination cursor from previous response <code>next_cursor</code></td></tr>
+            </tbody>
+          </table>
+          <div class="try">
+            <div class="tryh"><span class="tryt">⚡ TRY IT</span></div>
+            <div class="tryb">
+              <div class="pins">
+                <div class="pr2"><label>limit</label><input id="th-limit" value="10"></div>
+                <div class="pr2"><label>cursor</label><input id="th-cursor" placeholder="leave blank for page 1"></div>
+              </div>
+              <button class="btn-run" onclick="runTreeHistory()"><span id="tree-history-inner">▶ Send Request</span></button>
+              <div class="resp" id="tree-history-resp">
+                <div class="rmeta"><div class="sdot" id="tree-history-dot"></div><span id="tree-history-code"></span><span class="rtime" id="tree-history-time"></span><button class="rcopy cpbtn" id="tree-history-copy" onclick="cpResp('tree-history')">Copy</button></div>
+                <div class="rbody" id="tree-history-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /v1/trees/quota -->
+      <div class="ep" id="get-trees-quota">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm get">GET</span><span class="ep-path">/v1/trees/quota</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Remaining tree analysis quota this month</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Returns how many tree analyses you have used and remaining for the current calendar month.</p>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">Response</span></div><pre>{
+  "plan":      "pro",
+  "used":      12,
+  "limit":     100,
+  "remaining": 88,
+  "unlimited": false,
+  "resets_at": "2026-07-01T00:00:00.000Z"
+}</pre></div>
+          <div class="try">
+            <div class="tryh"><span class="tryt">⚡ TRY IT</span></div>
+            <div class="tryb">
+              <button class="btn-run" onclick="runTreeQuota()"><span id="tree-quota-inner">▶ Send Request</span></button>
+              <div class="resp" id="tree-quota-resp">
+                <div class="rmeta"><div class="sdot" id="tree-quota-dot"></div><span id="tree-quota-code"></span><span class="rtime" id="tree-quota-time"></span><button class="rcopy cpbtn" id="tree-quota-copy" onclick="cpResp('tree-quota')">Copy</button></div>
+                <div class="rbody" id="tree-quota-body"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /v1/forestry/count-trees -->
+      <div class="ep" id="post-forestry-alias">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm post">POST</span><span class="ep-path">/v1/forestry/count-trees</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Legacy alias — identical to /v1/trees/analyze</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <div class="callout ci" style="margin-top:12px"><span class="cion">ℹ</span><span>Convenience alias for <code>/v1/trees/analyze</code>. Accepts the same multipart fields and returns the identical response shape. Useful if you have existing integrations pointing to <code>/v1/forestry/count-trees</code>.</span></div>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">cURL</span><button class="cpbtn" onclick="cp(this)">Copy</button></div><pre>curl -X POST https://api.weather-ai.co/v1/forestry/count-trees \
+  -H "Authorization: Bearer wai_your_key" \
+  -F "image=@/path/to/farm.jpg" \
+  -F "farmerId=F-001" \
+  -F "county=Bomet" \
+  -F "landAcres=2.5"</pre></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CALLABLE FUNCTIONS -->
+    <div class="section">
+      <div class="sheader">
+        <div class="stag">Firebase Callable Functions</div>
+        <h2 class="stitle">Billing Functions</h2>
+        <p class="sdesc">These are Firebase HTTPS callable functions invoked via the Firebase SDK — not plain REST. They require an authenticated Firebase user session.</p>
+      </div>
+      <div class="callout ci"><span class="cion">ℹ</span><span>Call these via the Firebase JS SDK: <code>httpsCallable(functions, 'functionName')(payload)</code>. They enforce Firebase Auth internally — no API key needed, but the user must be signed in.</span></div>
+
+      <div class="ep" id="fn-cancel">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm call">FN</span><span class="ep-path">cancelSubscription</span>
+          <span class="badge bp">PRO / SCALE</span><span class="ep-sum">Cancel active subscription</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Cancels the caller's Paystack subscription at period end (non-immediate). Verifies subscription ownership with Paystack before disabling. Takes no payload.</p>
+          <div class="plbl">Response</div>
+          <table class="ptable">
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">success</td><td><span class="pt">boolean</span></td><td class="pd">Always <code>true</code> on success</td></tr>
+              <tr><td class="pn">message</td><td><span class="pt">string</span></td><td class="pd">Human-readable confirmation</td></tr>
+              <tr><td class="pn">periodEnd</td><td><span class="pt">string | null</span></td><td class="pd">ISO date when access expires</td></tr>
+            </tbody>
+          </table>
+          <div class="cb" style="margin-top:12px"><div class="cbh"><span class="cl">Firebase SDK</span><button class="cpbtn" onclick="cp(this)">Copy</button></div><pre>import { getFunctions, httpsCallable } from 'firebase/functions';
+
+const functions = getFunctions();
+const cancel = httpsCallable(functions, 'cancelSubscription');
+
+const result = await cancel();
+// result.data = { success: true, message: "...", periodEnd: "2025-06-15" }</pre></div>
+          <div class="plbl">Error codes</div>
+          <table class="ptable">
+            <thead><tr><th>Code</th><th>Cause</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">unauthenticated</td><td class="pd">User not signed in</td></tr>
+              <tr><td class="pn">failed-precondition</td><td class="pd">No active subscription (already free)</td></tr>
+              <tr><td class="pn">permission-denied</td><td class="pd">Subscription doesn't match authenticated user's email</td></tr>
+              <tr><td class="pn">internal</td><td class="pd">Paystack API error — retry</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ep" id="fn-sms-access">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm call">FN</span><span class="ep-path">requestSmsAccess</span>
+          <span class="badge bsc">SCALE</span><span class="ep-sum">Submit SMS compliance request</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Submits an SMS/USSD access request for admin compliance review. Requires Scale plan. Stores the request in <code>sms_access_requests</code> and notifies the ops team. One pending request per user.</p>
+          <div class="plbl">Payload Fields</div>
+          <table class="ptable">
+            <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">businessName</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Legal/trading name of the business</td></tr>
+              <tr><td class="pn">contactName</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Contact person full name</td></tr>
+              <tr><td class="pn">contactEmail</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Contact email address</td></tr>
+              <tr><td class="pn">contactPhone</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Kenyan phone number for follow-up</td></tr>
+              <tr><td class="pn">useCase</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Description of SMS/USSD usage</td></tr>
+              <tr><td class="pn">estimatedVolume</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Estimated monthly SMS volume</td></tr>
+              <tr><td class="pn">docBusinessReg</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Firebase Storage URL — business registration certificate</td></tr>
+              <tr><td class="pn">docKraPinCert</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Firebase Storage URL — KRA PIN certificate</td></tr>
+              <tr><td class="pn">docDirectorId</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Firebase Storage URL — director's national ID/passport</td></tr>
+              <tr><td class="pn">optInFlowDescription</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Written description of end-user opt-in mechanism</td></tr>
+            </tbody>
+          </table>
+          <div class="plbl">Response statuses</div>
+          <table class="ptable">
+            <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">submitted</td><td class="pd">Request created, team notified via email</td></tr>
+              <tr><td class="pn">already_pending</td><td class="pd">Existing pending request found — deduplicated</td></tr>
+              <tr><td class="pn">already_enabled</td><td class="pd">SMS is already active on the account</td></tr>
+            </tbody>
+          </table>
+          <div class="callout cw" style="margin-top:12px"><span class="cion">⚠</span><span>Upload documents to Firebase Storage <em>before</em> calling this function. Pass the download URLs in the <code>doc*</code> fields. Admin manually sets <code>users/{uid}.smsEnabled = true</code> after review.</span></div>
+        </div>
+      </div>
+
+      <div class="ep" id="fn-contact-sales">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm call">FN</span><span class="ep-path">contactSales</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Send a sales / enterprise enquiry</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Sends a sales/enterprise enquiry to <code>support@weather-ai.co</code> via Resend and stores the lead in <code>sales_leads</code>. Unauthenticated calls are permitted (pricing page use case).</p>
+          <div class="plbl">Payload Fields</div>
+          <table class="ptable">
+            <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="pn">name</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Contact person name</td></tr>
+              <tr><td class="pn">email</td><td><span class="pt">string</span></td><td><span class="pr">required</span></td><td class="pd">Contact email</td></tr>
+              <tr><td class="pn">company</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Company name</td></tr>
+              <tr><td class="pn">message</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Free-form message</td></tr>
+              <tr><td class="pn">type</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd"><code>sales</code> (pricing page) or <code>custom</code> (billing panel upgrade). Default: sales</td></tr>
+              <tr><td class="pn">currentPlan</td><td><span class="pt">string</span></td><td><span class="po">optional</span></td><td class="pd">Caller's current plan. Default: free</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ep" id="fn-paystack-config">
+        <div class="eph" onclick="tog(this)">
+          <span class="nm call">FN</span><span class="ep-path">getPaystackConfig</span>
+          <span class="badge bf">ALL PLANS</span><span class="ep-sum">Fetch Paystack public config</span>
+          <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="epb">
+          <p style="color:var(--muted);font-size:13px;margin-top:12px;margin-bottom:12px">Returns the Paystack public key and plan pricing for the frontend to initialize the Paystack widget. The secret key is <strong>never</strong> returned.</p>
+          <div class="plbl">Response shape</div>
+          <div class="cb"><div class="cbh"><span class="cl">Response</span></div><pre>{
+  "public_key": "pk_live_...",
+  "plans": {
+    "pro":   { "kes": 2500, "usd": 19, "name": "Pro" },
+    "scale": { "kes": 9500, "usd": 79, "name": "Scale" }
+  }
+}</pre></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const BASE = 'https://api.weather-ai.co';
+function gak(){return document.getElementById('gak').value.trim()}
+function tog(h){h.closest('.ep').classList.toggle('open')}
+function cp(btn){const pre=btn.closest('.cb').querySelector('pre');navigator.clipboard.writeText(pre.textContent).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)})}
+
+function sh(json){
+  if(typeof json!=='string')json=JSON.stringify(json,null,2);
+  return json.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,m=>{
+      if(/^"/.test(m)){if(/:$/.test(m))return`<span class="jk">${m}</span>`;return`<span class="js">${m}</span>`}
+      if(/true|false/.test(m))return`<span class="jb">${m}</span>`;
+      if(/null/.test(m))return`<span class="jnull">${m}</span>`;
+      return`<span class="jn">${m}</span>`;
+    });
+}
+
+function showR(id,status,data,ms,err){
+  const r=document.getElementById(id+'-resp');r.classList.add('vis');
+  document.getElementById(id+'-dot').className='sdot '+(err?'serr':'sok');
+  const c=document.getElementById(id+'-code');c.className=err?'cerr':'cok';c.textContent=status;
+  document.getElementById(id+'-time').textContent='  '+ms+'ms';
+  const json=JSON.stringify(data,null,2);
+  document.getElementById(id+'-body').innerHTML=sh(json);
+  // store for copy
+  const cpBtn=document.getElementById(id+'-copy');if(cpBtn)cpBtn.dataset.json=json;
+}
+function cpResp(id){
+  const btn=document.getElementById(id+'-copy');if(!btn)return;
+  navigator.clipboard.writeText(btn.dataset.json||'').then(()=>{
+    const orig=btn.textContent;btn.textContent='Copied!';
+    setTimeout(()=>btn.textContent=orig,1500);
+  });
+}
+
+function setLoad(id,loading){
+  const el=document.getElementById(id+'-inner');if(!el)return;
+  el.innerHTML=loading?'<div class="spin"></div> Sending…':'▶ Send Request';
+}
+
+async function run(id){
+  const key=gak();if(!key){alert('Enter your API key in the top bar first.');return}
+  setLoad(id,true);const t0=Date.now();
+  let url,opts={headers:{Authorization:'Bearer '+key}};
+  if(id==='weather'){
+    const lat=document.getElementById('w-lat').value,lon=document.getElementById('w-lon').value,
+          days=document.getElementById('w-days').value,ai=document.getElementById('w-ai').value,
+          units=document.getElementById('w-units').value;
+    url=`${BASE}/v1/weather?lat=${lat}&lon=${lon}&days=${days}&ai=${ai}&units=${units}`;
+  }else if(id==='forecast'){
+    const lat=document.getElementById('f-lat').value,lon=document.getElementById('f-lon').value,
+          days=document.getElementById('f-days').value,ai=document.getElementById('f-ai').value;
+    url=`${BASE}/v1/forecast?lat=${lat}&lon=${lon}&days=${days}&ai=${ai}`;
+  }else if(id==='geo'){
+    const ip=document.getElementById('g-ip').value,days=document.getElementById('g-days').value,
+          ai=document.getElementById('g-ai').value;
+    url=`${BASE}/v1/weather-geo?ip=${ip}&days=${days}&ai=${ai}`;
+  }else if(id==='usage'){
+    url=`${BASE}/v1/usage`;
+  }else if(id==='iplookup'){
+    const ip=document.getElementById('il-ip').value.trim()||'auto';
+    url=`https://us-central1-weatherai-api.cloudfunctions.net/v1/ip-lookup?ip=${encodeURIComponent(ip)}`;
+  }
+  try{
+    const r=await fetch(url,opts),data=await r.json();
+    showR(id,r.status+' '+r.statusText,data,Date.now()-t0,!r.ok);
+  }catch(e){showR(id,'Network Error',{error:e.message},Date.now()-t0,true)}
+  setLoad(id,false);
+}
+
+
+// ── Tree file handling ─────────────────────────────────────────
+let treeFile = null;
+function onTreeFile(file) {
+  if (!file) return;
+  treeFile = file;
+  const dz = document.getElementById('tree-dropzone');
+  document.getElementById('tree-drop-inner').style.display = 'none';
+  const pw = document.getElementById('tree-preview-wrap');
+  pw.style.display = 'block';
+  document.getElementById('tree-preview').src = URL.createObjectURL(file);
+  document.getElementById('tree-file-name').textContent = file.name + '  (' + (file.size/1024).toFixed(0) + ' KB)';
+  dz.style.borderColor = 'var(--accent)';
+}
+function onTreeDrop(e) {
+  const f = e.dataTransfer.files[0];
+  if (f) onTreeFile(f);
+}
+function clearTreeFile(e) {
+  e.stopPropagation();
+  treeFile = null;
+  document.getElementById('tree-file').value = '';
+  document.getElementById('tree-drop-inner').style.display = 'block';
+  document.getElementById('tree-preview-wrap').style.display = 'none';
+  document.getElementById('tree-dropzone').style.borderColor = 'var(--border)';
+}
+
+// Progress animation helper
+function setTreeProgress(pct, label) {
+  document.getElementById('tree-progress').style.display = pct < 100 ? 'block' : 'none';
+  document.getElementById('tree-progress-bar').style.width = pct + '%';
+  if (label) document.getElementById('tree-progress-label').textContent = label;
+}
+
+function statCard(label, value, color) {
+  return '<div style="background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:10px 12px;text-align:center">'
+    + '<div style="font-family:\'JetBrains Mono\',monospace;font-size:18px;font-weight:700;color:' + color + '">' + value + '</div>'
+    + '<div style="font-size:11px;color:var(--muted2);margin-top:3px">' + label + '</div>'
+    + '</div>';
+}
+
+async function runTreeAnalyze() {
+  const key = gak();
+  if (!key) { alert('Enter your API key in the top bar first.'); return; }
+  if (!treeFile) { alert('Select or drop a farm image first.'); return; }
+
+  const btn = document.getElementById('tree-analyze-btn');
+  btn.disabled = true;
+  document.getElementById('tree-analyze-inner').innerHTML = '<div class="spin"></div> Analyzing…';
+  document.getElementById('tree-result-panel').style.display = 'none';
+  document.getElementById('tree-analyze-resp').classList.remove('vis');
+  setTreeProgress(15, 'Uploading image…');
+
+  const fd = new FormData();
+  fd.append('image', treeFile);
+  const v = id => document.getElementById(id).value.trim();
+  if (v('ta-farmerid')) fd.append('farmerId',  v('ta-farmerid'));
+  if (v('ta-county'))   fd.append('county',    v('ta-county'));
+  if (v('ta-acres'))    fd.append('landAcres', v('ta-acres'));
+  if (v('ta-location')) fd.append('location',  v('ta-location'));
+  if (v('ta-notes'))    fd.append('notes',     v('ta-notes'));
+
+  const t0 = Date.now();
+
+  // Fake progress while waiting for CV + Gemini
+  let prog = 15;
+  const progLabels = ['Uploading image…','Running OpenCV analysis…','Detecting tree crowns…','Getting Gemini assessment…','Finalising…'];
+  let progIdx = 0;
+  const progTimer = setInterval(() => {
+    prog = Math.min(prog + (Math.random() * 8 + 3), 88);
+    progIdx = Math.min(progIdx + (prog > 50 ? 1 : 0), progLabels.length - 1);
+    setTreeProgress(prog, progLabels[progIdx]);
+  }, 1800);
+
+  try {
+    const r = await fetch(BASE + '/v1/trees/analyze', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + key },
+      body: fd
+    });
+    clearInterval(progTimer);
+    setTreeProgress(100);
+    const data = await r.json();
+    const ms = Date.now() - t0;
+
+    showR('tree-analyze', r.status + ' ' + r.statusText, data, ms, !r.ok);
+
+    if (r.ok) {
+      // Stats strip
+      const strip = document.getElementById('tree-stats-strip');
+      strip.innerHTML =
+        statCard('Total Trees', data.total_tree_count ?? '—', 'var(--accent)') +
+        statCard('Healthy', data.tree_health?.healthy ?? '—', 'var(--green)') +
+        statCard('Needs Care', data.tree_health?.needs_care ?? '—', 'var(--yellow)') +
+        statCard('Needs Repl.', data.tree_health?.needs_replacement ?? '—', 'var(--red)') +
+        (data.tree_density_per_acre != null ? statCard('Trees/Acre', data.tree_density_per_acre, 'var(--accent2)') : '') +
+        (data.canopy_coverage_pct != null ? statCard('Canopy %', data.canopy_coverage_pct + '%', 'var(--purple)') : '') +
+        statCard('Confidence', Math.round((data.confidence_score ?? 0) * 100) + '%', data.confidence_score >= 0.7 ? 'var(--green)' : 'var(--yellow)');
+
+      // Images
+      if (data.original_image_url) document.getElementById('tree-orig-img').src = data.original_image_url;
+      if (data.overlay_image_url)  document.getElementById('tree-overlay-img').src = data.overlay_image_url;
+
+      // Observations
+      const obs = (data.observations || []).map(o => '🔍 ' + o);
+      const rec = (data.recommendations || []).map(r => '✅ ' + r);
+      const all = [...obs, ...rec];
+      if (all.length) {
+        document.getElementById('tree-obs-panel').style.display = 'block';
+        document.getElementById('tree-obs-list').innerHTML = all.map(s => '<div style="padding:3px 0;border-bottom:1px solid var(--border2)">' + s + '</div>').join('');
+      }
+
+      document.getElementById('tree-result-panel').style.display = 'block';
+
+      // Refresh quota badge
+      fetchTreeQuotaBadge(key);
+    }
+  } catch(e) {
+    clearInterval(progTimer);
+    setTreeProgress(100);
+    showR('tree-analyze', 'Network Error', { error: e.message }, Date.now() - t0, true);
+  }
+
+  btn.disabled = false;
+  document.getElementById('tree-analyze-inner').textContent = '▶ Analyze Image';
+  document.getElementById('tree-progress').style.display = 'none';
+}
+
+async function runTreeHistory() {
+  const key = gak(); if (!key) { alert('Enter your API key first.'); return; }
+  setLoad('tree-history', true); const t0 = Date.now();
+  const limit = document.getElementById('th-limit').value || '10';
+  const cursor = document.getElementById('th-cursor').value.trim();
+  let url = BASE + '/v1/trees/history?limit=' + limit;
+  if (cursor) url += '&cursor=' + encodeURIComponent(cursor);
+  try {
+    const r = await fetch(url, { headers: { Authorization: 'Bearer ' + key } });
+    showR('tree-history', r.status + ' ' + r.statusText, await r.json(), Date.now()-t0, !r.ok);
+  } catch(e) { showR('tree-history', 'Network Error', {error:e.message}, Date.now()-t0, true); }
+  setLoad('tree-history', false);
+}
+
+async function runTreeQuota() {
+  const key = gak(); if (!key) { alert('Enter your API key first.'); return; }
+  setLoad('tree-quota', true); const t0 = Date.now();
+  try {
+    const r = await fetch(BASE + '/v1/trees/quota', { headers: { Authorization: 'Bearer ' + key } });
+    const data = await r.json();
+    showR('tree-quota', r.status + ' ' + r.statusText, data, Date.now()-t0, !r.ok);
+    if (r.ok) updateQuotaBadge(data);
+  } catch(e) { showR('tree-quota', 'Network Error', {error:e.message}, Date.now()-t0, true); }
+  setLoad('tree-quota', false);
+}
+
+function updateQuotaBadge(data) {
+  const badge = document.getElementById('tree-quota-badge');
+  if (!badge) return;
+  if (data.unlimited) {
+    badge.textContent = 'Unlimited analyses (Scale plan)';
+    badge.style.color = 'var(--accent)';
+  } else {
+    badge.textContent = data.remaining + ' of ' + data.limit + ' analyses remaining this month';
+    badge.style.color = data.remaining < 3 ? 'var(--red)' : 'var(--muted2)';
+  }
+}
+
+async function fetchTreeQuotaBadge(key) {
+  try {
+    const r = await fetch(BASE + '/v1/trees/quota', { headers: { Authorization: 'Bearer ' + key } });
+    if (r.ok) updateQuotaBadge(await r.json());
+  } catch(_) {}
+}
+
+// Auto-fetch quota badge when API key is entered
+document.getElementById('gak').addEventListener('change', e => {
+  const k = e.target.value.trim();
+  if (k) fetchTreeQuotaBadge(k);
+});
+
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.nl').forEach(l=>l.classList.remove('active'));
+      const a=document.querySelector('.nl[href="#'+e.target.id+'"]');
+      if(a)a.classList.add('active');
+    }
+  });
+},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
